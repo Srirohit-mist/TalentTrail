@@ -42,10 +42,12 @@ export async function uploadBufferAsset(
     }
   }
 
-  const base64 = buffer.toString('base64');
+  // Render has an ephemeral disk and MongoDB documents have a 16 MB limit.
+  // Keep resume analysis working without Cloudinary, but never persist a whole
+  // uploaded file as an oversized data URL in the database.
   return {
-    url: `data:${mimetype};base64,${base64}`,
-    provider: 'local-inline',
+    url: '',
+    provider: 'not-configured',
     publicId: `local-${Date.now()}`,
   };
 }

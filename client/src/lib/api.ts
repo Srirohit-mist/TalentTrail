@@ -8,7 +8,8 @@ interface RetryableRequestConfig extends InternalAxiosRequestConfig {
 
 export const api = axios.create({
   baseURL,
-  timeout: 45000,
+  // Render's free instances can take just over 50 seconds to wake after inactivity.
+  timeout: 70000,
 });
 
 api.interceptors.request.use(

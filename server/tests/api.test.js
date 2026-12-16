@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
-import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
-import { ensureSeedData } from '../src/utils/seed.js';
-import { createApp } from '../src/app.js';
-import { User } from '../src/models/User.js';
+
+// Tests must never inherit a developer's Atlas URI from server/.env.
+process.env.NODE_ENV = 'test';
+process.env.USE_IN_MEMORY_DB = 'true';
+process.env.MONGODB_URI = '';
+
+const { connectDatabase, disconnectDatabase } = await import('../src/config/db.js');
+const { ensureSeedData } = await import('../src/utils/seed.js');
+const { createApp } = await import('../src/app.js');
+const { User } = await import('../src/models/User.js');
 
 let server;
 let baseUrl;

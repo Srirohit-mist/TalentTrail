@@ -133,7 +133,10 @@ router.post('/verify-email', async (req, res) => {
   try {
     const token = String(req.body?.token || '').trim();
     const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
-    const query = token ? { verificationToken: token } : { email: cleanEmail };
+    if (!token) {
+      return res.status(400).json({ error: 'Verification code is required.' });
+    }
+    const query = cleanEmail ? { email: cleanEmail, verificationToken: token } : { verificationToken: token };
     const user = await User.findOne(query);
     if (!user) {
       return res.status(400).json({ error: 'Invalid verification code.' });

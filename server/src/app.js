@@ -14,16 +14,21 @@ import communityRoutes from './routes/communityRoutes.js';
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = new Set([
+    ...String(env.clientUrl || '').split(',').map((url) => url.trim()).filter(Boolean),
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ]);
 
   app.use(helmet({ crossOriginResourcePolicy: false }));
   app.use(
     cors({
       origin: (origin, callback) => {
         if (!origin) return callback(null, true);
-        if (origin.includes('localhost') || origin.includes('127.0.0.1') || origin === env.clientUrl) {
+        if (allowedOrigins.has(origin)) {
           return callback(null, true);
         }
-        return callback(null, true);
+        return callback(new Error('Origin is not allowed by CORS.'));
       },
       credentials: true,
     })
@@ -57,6 +62,19 @@ export function createApp() {
     legacyHeaders: false,
   });
   app.use('/api', limiter);
+
+  // Password and reset endpoints are intentionally much stricter than normal API reads.
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many authentication attempts. Please wait 15 minutes and try again.' },
+  });
+  app.use('/api/auth/login', authLimiter);
+  app.use('/api/auth/register', authLimiter);
+  app.use('/api/auth/forgot-password', authLimiter);
+  app.use('/api/auth/reset-password', authLimiter);
 
   app.get('/api/health', (_req, res) => {
     res.json({

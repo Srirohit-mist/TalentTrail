@@ -689,7 +689,27 @@ export async function generateIndiaSalaryBenchmark(user, { role = 'AI Engineer',
   // Live India salary data from the Jobspiq feed (no hardcoded salary table).
   const live = await exploreLiveSalaries({ role, experience });
   if (!live.live) {
-    throw new Error(live.error || 'Live salary data is not available right now. Please retry.');
+    // Never invent a market range when the live source is down. Keep the offer
+    // tools usable and explicitly mark the result as unavailable instead.
+    const offer = Number(offeredLPA) || 0;
+    const estMonthlyInHandINR = Math.round((offer * 100000 * 0.84) / 12);
+    return {
+      percentiles: offer > 0 ? [{ label: 'Your Offer', lpa: offer }] : [],
+      targetLPA: offer,
+      estMonthlyInHandINR,
+      source: live.source || { name: 'Jobspiq' },
+      roleFamily: null,
+      experienceBand: experience,
+      live: false,
+      stale: true,
+      summary: `Live salary data for ${role} is temporarily unavailable. Your offer is shown, but no market percentile or negotiation target is being claimed until Jobspiq refreshes.`,
+      negotiationEmail: `Dear Hiring Team,\n\nThank you for extending the offer for the ${role} position${city ? ` in ${city}` : ''}. I am excited about the opportunity. Could you please share the compensation structure, including fixed pay, variable pay, benefits, and the next appraisal cycle?\n\nBest regards,\n${user?.name || 'Candidate'}`,
+      tips: [
+        'Compare fixed base, variable pay, ESOPs, benefits, and the appraisal cycle before accepting an offer.',
+        'Retry later to load the live Jobspiq market benchmark; the platform does not substitute a made-up salary range.',
+      ],
+      error: live.error || 'Live salary data is not available right now.',
+    };
   }
   const { p25, p50, p75, p90 } = live.bands;
   const offer = Number(offeredLPA) || 0;
