@@ -49,3 +49,7 @@ htmlcov/
 *.log
 .DS_Store
 Thumbs.db
+
+# Keep the React source utilities; the generic Python lib/ rule above must not exclude them.
+!client/src/lib/
+!client/src/lib/**
