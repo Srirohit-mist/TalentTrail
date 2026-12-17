@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Sparkles, Eye, EyeOff } from 'lucide-react';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -44,7 +44,11 @@ function loadGoogleScript(): Promise<void> {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Could not load Google sign-in.'));
+    script.onerror = () => {
+      googleScriptPromise = null;
+      script.remove();
+      reject(new Error('Could not load Google sign-in.'));
+    };
     document.head.appendChild(script);
   });
   return googleScriptPromise;
@@ -64,34 +68,50 @@ export const AuthPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleClientId, setGoogleClientId] = useState('');
-  const [googleConfigLoaded, setGoogleConfigLoaded] = useState(false);
+  const [googleSetupState, setGoogleSetupState] = useState<'loading' | 'ready' | 'disabled' | 'error'>('loading');
+  const [googleRetryKey, setGoogleRetryKey] = useState(0);
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
   const setAuth = useAppStore((s) => s.setAuth);
   const navigate = useNavigate();
 
-  // Ask the server which login methods are really configured.
+  // Render may be waking from sleep when this page opens. Retry the small
+  // config request instead of silently hiding Google sign-in on first load.
   useEffect(() => {
     let active = true;
-    api
-      .get('/auth/config')
-      .then(({ data }) => {
-        if (active && data?.googleEnabled && data?.googleClientId) {
+    let retryTimer: number | undefined;
+    let attempts = 0;
+
+    const loadConfig = async () => {
+      try {
+        const { data } = await api.get('/auth/config');
+        if (!active) return;
+        if (data?.googleEnabled && data?.googleClientId) {
           setGoogleClientId(String(data.googleClientId));
+          setGoogleSetupState('loading');
+        } else {
+          setGoogleSetupState('disabled');
         }
-      })
-      .catch(() => {
-        // Google sign-in stays hidden when the config cannot be loaded.
-      })
-      .finally(() => {
-        if (active) setGoogleConfigLoaded(true);
-      });
+      } catch {
+        if (!active) return;
+        attempts += 1;
+        if (attempts < 3) {
+          retryTimer = window.setTimeout(loadConfig, attempts * 2000);
+        } else {
+          setGoogleSetupState('error');
+        }
+      }
+    };
+
+    setGoogleSetupState('loading');
+    loadConfig();
     return () => {
       active = false;
+      if (retryTimer) window.clearTimeout(retryTimer);
     };
-  }, []);
+  }, [googleRetryKey]);
 
-  const handleGoogleCredential = async (response: GoogleCredentialResponse) => {
+  const handleGoogleCredential = useCallback(async (response: GoogleCredentialResponse) => {
     if (!response?.credential) {
       setErrorMsg('Google did not return a sign-in token. Please try again.');
       return;
@@ -107,35 +127,52 @@ export const AuthPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate, setAuth]);
 
   // Render the real Google Identity Services button only when a client ID is configured.
   useEffect(() => {
     if (!googleClientId || !googleBtnRef.current) return;
     let cancelled = false;
+    let renderCheckTimer: number | undefined;
+    const container = googleBtnRef.current;
+    container.replaceChildren();
+    setGoogleSetupState('loading');
+
     loadGoogleScript()
       .then(() => {
-        if (cancelled || !googleBtnRef.current || !window.google?.accounts?.id) return;
+        if (cancelled || !window.google?.accounts?.id) return;
         window.google.accounts.id.initialize({
           client_id: googleClientId,
           callback: handleGoogleCredential,
         });
-        window.google.accounts.id.renderButton(googleBtnRef.current, {
+        window.google.accounts.id.renderButton(container, {
           theme: 'outline',
           size: 'large',
           width: 320,
           text: 'continue_with',
           shape: 'pill',
         });
+        setGoogleSetupState('ready');
+        // A blocked script/origin must never leave an unexplained blank space.
+        renderCheckTimer = window.setTimeout(() => {
+          if (!cancelled && container.childElementCount === 0) setGoogleSetupState('error');
+        }, 1200);
       })
       .catch(() => {
-        if (!cancelled) setErrorMsg('Could not load Google sign-in. Check your internet connection.');
+        if (!cancelled) setGoogleSetupState('error');
       });
     return () => {
       cancelled = true;
+      if (renderCheckTimer) window.clearTimeout(renderCheckTimer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [googleClientId]);
+  }, [googleClientId, googleRetryKey, handleGoogleCredential]);
+
+  const retryGoogleSignIn = () => {
+    googleScriptPromise = null;
+    setGoogleClientId('');
+    setGoogleSetupState('loading');
+    setGoogleRetryKey((value) => value + 1);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -296,18 +333,35 @@ export const AuthPage: React.FC = () => {
             )}
           </p>
 
-          {googleClientId ? (
+          {googleClientId || googleSetupState === 'loading' || googleSetupState === 'error' ? (
             <>
               <div className="my-5 flex items-center gap-3">
                 <div className="h-px flex-1 bg-white/10 light:bg-slate-200" />
                 <span className="text-[11px] uppercase tracking-wider text-slate-500">or</span>
                 <div className="h-px flex-1 bg-white/10 light:bg-slate-200" />
               </div>
-              <div ref={googleBtnRef} className="flex justify-center" />
+              <div className="min-h-[44px]" aria-live="polite">
+                <div ref={googleBtnRef} className="flex justify-center" />
+                {googleSetupState === 'loading' && (
+                  <p className="pt-2 text-center text-xs text-slate-500">Preparing Google sign-in...</p>
+                )}
+                {googleSetupState === 'error' && (
+                  <div className="pt-2 text-center text-xs text-slate-500">
+                    <p>Google sign-in could not load yet.</p>
+                    <button
+                      type="button"
+                      onClick={retryGoogleSignIn}
+                      className="mt-1 font-semibold text-[#4B2BD6] underline underline-offset-2 hover:text-[#FF5EA8]"
+                    >
+                      Retry Google sign-in
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
-          ) : googleConfigLoaded ? (
+          ) : googleSetupState === 'disabled' ? (
             <p className="mt-5 border-t border-dashed border-white/10 light:border-slate-200 pt-3 text-center text-[11px] leading-relaxed text-slate-500">
-              Google login is off. To turn it on, add GOOGLE_CLIENT_ID to server/.env, add http://localhost:5173 to Authorized JavaScript origins in Google Cloud Console, then restart the server.
+              Google sign-in is not enabled on this server.
             </p>
           ) : null}
         </GlassCard>
