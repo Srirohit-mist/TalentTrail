@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { NotificationItem } from '@/types';
 import { FloatingAIMentor } from '@/components/effects/FloatingAIMentor';
+import { TrailMark } from '@/components/ui/TrailMark';
 
 const NAV_GROUPS = [
   {
@@ -91,9 +92,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     <div className="flex h-full flex-col justify-between p-4">
       <div className="space-y-5 overflow-y-auto pr-1">
         <Link to="/" className="flex items-center gap-2.5 px-2 py-1">
-          <div className="flex h-10 w-10 -rotate-3 items-center justify-center rounded-[12px] border-[2.5px] border-[#1B1433] bg-[#FFCB3D] shadow-[3px_3px_0_#1B1433]">
-            <Sparkles className="h-5 w-5 text-[#1B1433]" />
-          </div>
+          <TrailMark />
           <div className="leading-none">
             <span className="font-display text-[21px] font-extrabold tracking-[-0.04em] text-[#1B1433]">TalentTrail</span>
             <span className="mt-1 block font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#4B2BD6]">

@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { InputField } from '@/components/ui/Primitives';
 import { LocationFields } from '@/components/forms/LocationFields';
 import { Combobox } from '@/components/forms/Combobox';
+import { TrailMark } from '@/components/ui/TrailMark';
 import { COLLEGE_OPTIONS } from '@/lib/academicOptions';
 import { api, extractErrorMessage } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
@@ -223,9 +224,7 @@ export const AuthPage: React.FC = () => {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-[#FF5EA8] to-[#FFCB3D]">
-              <Sparkles className="h-5 w-5 text-white" />
-            </div>
+            <TrailMark />
             <span className="font-display text-2xl font-bold">TalentTrail India</span>
           </Link>
           <p className="text-sm text-slate-400">

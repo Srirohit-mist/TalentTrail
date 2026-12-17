@@ -7,6 +7,7 @@ import {
   Orbit, Cpu, Target, Users, IndianRupee, ArrowUpRight, Zap, Play
 } from 'lucide-react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { TrailMark } from '@/components/ui/TrailMark';
 import { useAppStore } from '@/store/useAppStore';
 
 const FAQS = [
@@ -166,9 +167,7 @@ export const LandingPage: React.FC = () => {
       {/* Floating pill nav */}
       <nav className="fixed left-1/2 top-3.5 z-50 flex w-[min(1240px,calc(100%-20px))] -translate-x-1/2 items-center justify-between gap-3 rounded-full border-[2.5px] border-[#1B1433] bg-white py-2 pl-4 pr-2 shadow-[5px_5px_0_#1B1433]">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 -rotate-6 items-center justify-center rounded-[11px] border-[2.5px] border-[#1B1433] bg-[#FFCB3D] shadow-[2px_2px_0_#1B1433]">
-            <Sparkles className="h-4.5 w-4.5 h-[18px] w-[18px]" />
-          </div>
+          <TrailMark size="sm" />
           <span className="font-display text-[22px] font-extrabold leading-none tracking-[-0.045em]">TalentTrail</span>
         </Link>
 
@@ -670,9 +669,7 @@ export const LandingPage: React.FC = () => {
       <footer className="border-t-[2.5px] border-[#1B1433] bg-[#1B1433] text-white">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-7 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 -rotate-6 items-center justify-center rounded-[12px] border-2 border-white bg-[#FFCB3D] shadow-[3px_3px_0_#fff]">
-              <Sparkles className="h-5 w-5 text-[#1B1433]" />
-            </div>
+            <TrailMark inverse />
             <div>
               <div className="font-display text-[22px] font-extrabold leading-none tracking-[-0.04em]">TalentTrail</div>
               <div className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">Career intelligence for Indian students</div>

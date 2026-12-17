@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { TrailMark } from '@/components/ui/TrailMark';
 
 /**
  * A tiny opening cue that runs once on every full page load. It is deliberately
@@ -70,13 +71,11 @@ export const TrailEntry: React.FC = () => {
 
             <div className="relative w-full max-w-xl text-center">
               <motion.div
-                className="mx-auto flex h-16 w-16 items-center justify-center rounded-[20px] border-[2.5px] border-[#1B1433] bg-[#FF5EA8] shadow-[5px_5px_0_#1B1433]"
+                className="mx-auto"
                 initial={{ opacity: 0, rotate: -16, scale: 0.7 }}
                 animate={{ opacity: 1, rotate: -6, scale: 1 }}
                 transition={{ delay: 0.08, type: 'spring', stiffness: 240, damping: 16 }}
-              >
-                <Sparkles className="h-8 w-8" strokeWidth={2.4} />
-              </motion.div>
+              ><TrailMark size="lg" /></motion.div>
 
               <div className="mt-7 overflow-hidden pb-2">
                 <motion.p

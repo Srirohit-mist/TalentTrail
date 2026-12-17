@@ -6,6 +6,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { InputField, BadgePill } from '@/components/ui/Primitives';
 import { LocationFields } from '@/components/forms/LocationFields';
+import { TrailMark } from '@/components/ui/TrailMark';
 import { Combobox } from '@/components/forms/Combobox';
 import { BRANCH_OPTIONS, COLLEGE_OPTIONS, DEGREE_OPTIONS } from '@/lib/academicOptions';
 import { useCareerTitles } from '@/hooks/useCareerTitles';
@@ -155,9 +156,7 @@ export const OnboardingPage: React.FC = () => {
       <div className="w-full max-w-2xl space-y-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 -rotate-3 items-center justify-center rounded-[12px] border-[2.5px] border-[#1B1433] bg-[#FFCB3D] shadow-[3px_3px_0_#1B1433]">
-              <Sparkles className="h-5 w-5 text-[#1B1433]" />
-            </div>
+            <TrailMark />
             <div className="leading-none">
               <span className="font-display text-[21px] font-extrabold tracking-[-0.04em] text-[#1B1433]">TalentTrail</span>
               <span className="mt-1 block font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#4B2BD6]">
