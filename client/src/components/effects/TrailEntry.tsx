@@ -2,22 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
-const ENTRY_STORAGE_KEY = 'talenttrail-entry-seen-v1';
-
 /**
- * A tiny, once-per-browser-session opening cue. It is deliberately isolated
- * from routes, data loading and the rest of the interface so it cannot delay
- * authentication or interfere with navigation.
+ * A tiny opening cue that runs once on every full page load. It is deliberately
+ * isolated from routes, data loading and the rest of the interface so it
+ * cannot delay authentication or interfere with navigation.
  */
 export const TrailEntry: React.FC = () => {
   const reduceMotion = useReducedMotion();
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return !window.sessionStorage.getItem(ENTRY_STORAGE_KEY);
-  });
+  const [visible, setVisible] = useState(true);
 
   const finish = () => {
-    window.sessionStorage.setItem(ENTRY_STORAGE_KEY, 'true');
     setVisible(false);
   };
 
