@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard, Dna, Compass, Map, Route, Bot, FileText, Lightbulb,
-  Mic, Briefcase, BarChart3, TrendingUp, Shield, UserCircle, Sun, Moon,
+  Mic, Briefcase, BarChart3, TrendingUp, Shield, UserCircle,
   Sparkles, LogOut, Menu, X, Bell, Search, Scale, IndianRupee, Orbit,
   Target, Users, Cpu
 } from 'lucide-react';
@@ -65,7 +65,7 @@ const pillBtn =
   'inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#1B1433] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1433] shadow-[3px_3px_0_#1B1433] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFCB3D] hover:shadow-[4px_4px_0_#1B1433] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_#1B1433] cursor-pointer';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, logout, theme, toggleTheme } = useAppStore();
+  const { user, logout } = useAppStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const navigate = useNavigate();
@@ -256,10 +256,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 )}
               </div>
             )}
-
-            <button onClick={toggleTheme} aria-label="Toggle color theme" className={cn(pillBtn, 'px-2.5')}>
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
 
             {user && (
               <Link

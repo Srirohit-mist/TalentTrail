@@ -3,10 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, LayoutDashboard, Dna, Compass, Map, Route, Bot, FileText,
-  Lightbulb, Mic, Briefcase, BarChart3, TrendingUp, UserCircle, Sun, Moon,
+  Lightbulb, Mic, Briefcase, BarChart3, TrendingUp, UserCircle,
   Orbit, Cpu, Target, Users, IndianRupee
 } from 'lucide-react';
-import { useAppStore } from '@/store/useAppStore';
 
 const COMMANDS = [
   { label: 'Dashboard Overview', to: '/dashboard', icon: LayoutDashboard, group: 'Core' },
@@ -34,7 +33,6 @@ export const CommandPalette: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useAppStore();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -99,19 +97,6 @@ export const CommandPalette: React.FC = () => {
                 </button>
               ))}
 
-              <button
-                onClick={() => {
-                  toggleTheme();
-                  setOpen(false);
-                }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-medium text-slate-200 light:text-slate-800 hover:bg-white/10 light:hover:bg-slate-100 transition cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  {theme === 'dark' ? <Sun className="h-4 w-4 text-[#E08A00]" /> : <Moon className="h-4 w-4 text-[#FF5EA8]" />}
-                  Switch to {theme === 'dark' ? 'Light' : 'Dark'} Theme
-                </span>
-                <span className="text-[10px] text-slate-400 light:text-slate-500">Theme</span>
-              </button>
             </div>
           </motion.div>
         </div>

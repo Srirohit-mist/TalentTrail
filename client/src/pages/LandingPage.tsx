@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Sparkles, ArrowRight, Compass, Dna, Bot, FileText, Mic, BarChart3,
-  TrendingUp, Briefcase, CheckCircle2, ChevronDown, Sun, Moon, Star, ShieldCheck,
+  TrendingUp, Briefcase, CheckCircle2, ChevronDown, Star, ShieldCheck,
   Orbit, Cpu, Target, Users, IndianRupee, ArrowUpRight, Zap, Play
 } from 'lucide-react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
@@ -157,7 +157,7 @@ const reveal = {
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, theme, toggleTheme } = useAppStore();
+  const { user } = useAppStore();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [track, setTrack] = useState(TRACKS[0]);
 
@@ -181,13 +181,6 @@ export const LandingPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#1B1433] bg-[#C6F35A] shadow-[3px_3px_0_#1B1433] transition hover:-translate-x-0.5 hover:-translate-y-0.5 cursor-pointer"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
           {user ? (
             <MagneticButton size="sm" onClick={() => navigate('/dashboard')}>
               Open Dashboard <ArrowRight className="h-3.5 w-3.5" />

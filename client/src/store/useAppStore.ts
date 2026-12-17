@@ -6,7 +6,6 @@ import { resetQueryCache } from '@/lib/queryClient';
 interface AppState {
   user: User | null;
   token: string | null;
-  theme: 'dark' | 'light';
   effectsEnabled: boolean;
   aiOrbOpen: boolean;
   authLoading: boolean;
@@ -14,23 +13,22 @@ interface AppState {
   setUser: (user: User) => void;
   logout: () => void;
   fetchMe: () => Promise<void>;
-  toggleTheme: () => void;
   toggleEffects: () => void;
   setAiOrbOpen: (open: boolean) => void;
 }
 
 const initialToken = typeof window !== 'undefined' ? localStorage.getItem('talenttrail_token') : null;
-const initialTheme = (typeof window !== 'undefined' && (localStorage.getItem('talenttrail_theme') as 'dark' | 'light')) || 'dark';
-
 if (typeof document !== 'undefined') {
-  document.documentElement.classList.toggle('light', initialTheme === 'light');
-  document.documentElement.classList.toggle('dark', initialTheme === 'dark');
+  // TalentTrail currently has one intentionally designed visual system.
+  // Clear the retired theme preference so old sessions stay consistent.
+  localStorage.removeItem('talenttrail_theme');
+  document.documentElement.classList.remove('dark');
+  document.documentElement.classList.add('light');
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
   user: null,
   token: initialToken,
-  theme: initialTheme,
   effectsEnabled: true,
   aiOrbOpen: false,
   authLoading: Boolean(initialToken),
@@ -64,14 +62,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       resetQueryCache();
       set({ token: null, user: null, authLoading: false });
     }
-  },
-
-  toggleTheme: () => {
-    const next = get().theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('talenttrail_theme', next);
-    document.documentElement.classList.toggle('light', next === 'light');
-    document.documentElement.classList.toggle('dark', next === 'dark');
-    set({ theme: next });
   },
 
   toggleEffects: () => set((s) => ({ effectsEnabled: !s.effectsEnabled })),

@@ -1,8 +1,5 @@
-import { useAppStore } from '@/store/useAppStore';
-
 export function useChartTheme() {
-  const theme = useAppStore((s) => s.theme);
-  const isLight = theme === 'light';
+  const isLight = true;
   return {
     isLight,
     gridStroke: isLight ? 'rgba(27, 20, 51, 0.06)' : 'rgba(27, 20, 51, 0.1)',
