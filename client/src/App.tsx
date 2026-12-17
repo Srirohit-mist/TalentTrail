@@ -5,6 +5,7 @@ import { AnimatePresence } from 'framer-motion';
 import { AuroraBackground } from '@/components/effects/AuroraBackground';
 import { MouseEffects, PageTransition } from '@/components/effects/MouseEffects';
 import { CommandPalette } from '@/components/effects/CommandPalette';
+import { TrailEntry } from '@/components/effects/TrailEntry';
 import { AppShell } from '@/components/layout/AppShell';
 import { useAppStore } from '@/store/useAppStore';
 import { queryClient } from '@/lib/queryClient';
@@ -143,6 +144,7 @@ export function App() {
         <MouseEffects />
         <CommandPalette />
         <AnimatedRoutes />
+        <TrailEntry />
       </BrowserRouter>
     </QueryClientProvider>
   );
